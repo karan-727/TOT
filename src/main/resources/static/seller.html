@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Taste of Tradition | Seller Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="#" class="nav-brand">Seller Dashboard</a>
+        <div class="nav-links">
+            <button class="btn btn-primary" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </nav>
+
+    <div class="container" style="padding-top: 3rem;">
+        <!-- Header & Stats -->
+        <div style="margin-bottom: 3rem;">
+            <h1 id="kName" style="font-size: 2.5rem; margin-bottom: 0.5rem;">Authentic Kitchen</h1>
+            <p id="kDesc" style="color: var(--text-light); font-size: 1.1rem; margin-bottom: 2rem;">Manage your
+                traditional recipes and orders.</p>
+
+            <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 2rem;">
+                <div class="card"
+                    style="border-left: 5px solid var(--primary); display: flex; align-items: center; gap: 1.5rem;">
+                    <div
+                        style="background: rgba(255, 153, 51, 0.1); padding: 1.2rem; border-radius: 50%; color: var(--primary);">
+                        <i class="fas fa-shopping-bag fa-2x"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.9rem; color: #888;">Active Orders</div>
+                        <div id="statOrders" style="font-size: 1.8rem; font-weight: 800;">0</div>
+                    </div>
+                </div>
+                <div class="card"
+                    style="border-left: 5px solid var(--secondary); display: flex; align-items: center; gap: 1.5rem;">
+                    <div
+                        style="background: rgba(34, 197, 94, 0.1); padding: 1.2rem; border-radius: 50%; color: var(--secondary);">
+                        <i class="fas fa-utensils fa-2x"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.9rem; color: #888;">Menu Items</div>
+                        <div id="statFoods" style="font-size: 1.8rem; font-weight: 800;">0</div>
+                    </div>
+                </div>
+                <div class="card"
+                    style="border-left: 5px solid #2196F3; display: flex; align-items: center; gap: 1.5rem;">
+                    <div
+                        style="background: rgba(33, 150, 243, 0.1); padding: 1.2rem; border-radius: 50%; color: #2196F3;">
+                        <i class="fas fa-wallet fa-2x"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.9rem; color: #888;">Total Earnings</div>
+                        <div style="font-size: 1.8rem; font-weight: 800;">₹<span id="statEarnings">0</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 1fr 2fr; gap: 3rem; align-items: start;">
+            <!-- Left Side: Add Food -->
+            <div class="card" style="position: sticky; top: 120px;">
+                <h3 style="margin-bottom: 1.5rem;"><i class="fas fa-plus-circle text-primary"></i> Add New Dish</h3>
+                <form id="addFoodForm">
+                    <div class="form-group">
+                        <label>Dish Name</label>
+                        <input type="text" id="foodName" placeholder="e.g. Gujarati Thali" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description (Max 100 chars)</label>
+                        <textarea id="foodDesc" rows="3" placeholder="Describe the authentic taste..."></textarea>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Price (₹)</label>
+                            <input type="number" id="foodPrice" placeholder="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select id="foodType">
+                                <option value="VEG">Veg</option>
+                                <option value="NON_VEG">Non-Veg</option>
+                                <option value="JAIN">Jain</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="foodCategory" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Image URL</label>
+                        <input type="text" id="foodImage" placeholder="https://unsplash.com/...">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                        <i class="fas fa-save"></i> Save Dish to Menu
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Side: Orders & Menu -->
+            <div>
+                <!-- Incoming Orders -->
+                <div class="card" style="margin-bottom: 3rem;">
+                    <h3 style="margin-bottom: 2rem;"><i class="fas fa-bell text-primary"></i> Incoming Orders</h3>
+                    <div id="ordersList">
+                        <p style="text-align: center; color: #999;">Loading orders...</p>
+                    </div>
+                </div>
+
+                <!-- My Menu -->
+                <div class="card">
+                    <h3 style="margin-bottom: 2rem;"><i class="fas fa-list text-primary"></i> My Menu</h3>
+                    <div id="myFoodList">
+                        <p style="text-align: center; color: #999;">Loading menu...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div id="overlay"
+        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 1000; display: none;">
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        checkAuth('ROLE_SELLER');
+
+        async function loadData() {
+            const user = getUser();
+            document.getElementById('kName').innerText = user.username + "'s Kitchen";
+
+            const catRes = await fetchApi('/categories');
+            if (catRes.ok) {
+                const categories = await catRes.json();
+                document.getElementById('foodCategory').innerHTML = categories.map(c =>
+                    `<option value="${c.id}">${c.name}</option>`
+                ).join('');
+            }
+            loadMyFood();
+            loadOrders();
+        }
+
+        async function loadMyFood() {
+            const res = await fetchApi('/food/seller');
+            if (res.ok) {
+                const foods = await res.json();
+                document.getElementById('statFoods').innerText = foods.length;
+
+                if (foods.length === 0) {
+                    document.getElementById('myFoodList').innerHTML = '<div style="text-align:center; padding:2rem;"><i class="fas fa-utensils" style="font-size:2rem; color:#eee;"></i><p>No dishes added yet.</p></div>';
+                    return;
+                }
+
+                document.getElementById('myFoodList').innerHTML = foods.map(f => `
+                    <div style="border-bottom: 1px solid rgba(255,255,255,0.05); padding: 1.2rem 0; display: flex; align-items: center; gap: 1.5rem;">
+                        <img src="${f.imageUrl || 'https://via.placeholder.com/60'}" style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover;">
+                        <div style="flex-grow: 1;">
+                            <div style="font-weight: 600; font-size: 1.1rem;">${f.name} <span class="badge ${f.foodType === 'VEG' ? 'badge-veg' : 'badge-non-veg'}" style="font-size: 0.7rem; font-weight: normal; vertical-align: middle; margin-left: 0.5rem;">${f.foodType}</span></div>
+                            <div style="color: var(--secondary); font-weight: bold; margin-top: 0.2rem;">₹${f.price}</div>
+                        </div>
+                        <button class="btn btn-secondary" style="padding: 0.5rem 1rem; color: #ff4444; border-color: rgba(255,68,68,0.2);" onclick="deleteFood(${f.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function loadOrders() {
+            const res = await fetchApi('/orders/seller');
+            if (res.ok) {
+                const orders = await res.json();
+                const activeOrders = orders.filter(o => o.status !== 'DELIVERED' && o.status !== 'CANCELLED');
+                document.getElementById('statOrders').innerText = activeOrders.length;
+
+                // Calculate pseudo-earnings
+                const totalEarnings = orders.filter(o => o.status === 'DELIVERED').reduce((acc, o) => acc + o.totalAmount, 0);
+                document.getElementById('statEarnings').innerText = totalEarnings;
+
+                if (orders.length === 0) {
+                    document.getElementById('ordersList').innerHTML = '<p style="text-align:center; color:#999;">Waiting for your first customer...</p>';
+                    return;
+                }
+
+                document.getElementById('ordersList').innerHTML = orders.map(o => `
+                     <div style="background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05); padding: 1.5rem; margin-bottom: 1.5rem; border-radius: 12px; box-shadow: var(--shadow);">
+                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+                            <div style="font-weight: 800; font-size: 1.1rem;">Order #${o.id}</div>
+                            <span class="badge" style="background: ${getStatusColor(o.status)}; color: white; border:none;">${o.status}</span>
+                         </div>
+                         <div style="margin-bottom: 1.5rem;">
+                             ${o.orderItems.map(item => `
+                                 <div style="display:flex; justify-content:space-between; color: var(--text-light); margin-bottom: 0.3rem;">
+                                     <span>${item.food.name} <small>x${item.quantity}</small></span>
+                                     <span>₹${item.price * item.quantity}</span>
+                                 </div>
+                             `).join('')}
+                         </div>
+                         <div style="display: flex; gap: 0.8rem; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 1.2rem;">
+                            ${o.status === 'PENDING' ? `<button class="btn btn-primary" onclick="updateStatus(${o.id}, 'ACCEPTED')" style="flex:1;">Accept</button>` : ''}
+                            ${o.status === 'ACCEPTED' ? `<button class="btn btn-primary" onclick="updateStatus(${o.id}, 'PREPARING')" style="flex:1;">Prepare</button>` : ''}
+                            ${o.status === 'PREPARING' ? `<button class="btn btn-primary" onclick="updateStatus(${o.id}, 'OUT_FOR_DELIVERY')" style="flex:1;">Out for Delivery</button>` : ''}
+                            ${o.status === 'OUT_FOR_DELIVERY' ? `<button class="btn btn-primary" onclick="updateStatus(${o.id}, 'DELIVERED')" style="flex:1;">Mark Delivered</button>` : ''}
+                            ${o.status !== 'DELIVERED' && o.status !== 'CANCELLED' ? `<button class="btn btn-secondary" onclick="updateStatus(${o.id}, 'CANCELLED')" style="color:#f44336; border-color:#feeceb;">Cancel</button>` : ''}
+                         </div>
+                     </div>
+                 `).sort((a, b) => b.id - a.id).join('');
+            }
+        }
+
+        async function updateStatus(orderId, status) {
+            const res = await fetchApi(`/orders/${orderId}/status?status=${status}`, 'PUT');
+            if (res.ok) {
+                loadOrders();
+                showToast(`Order #${orderId} moved to ${status}`);
+            }
+        }
+
+        async function deleteFood(id) {
+            if (confirm('Delete this item from your menu?')) {
+                const res = await fetchApi(`/food/${id}`, 'DELETE');
+                if (res.ok) loadMyFood();
+            }
+        }
+
+        function getStatusColor(status) {
+            switch (status) {
+                case 'PENDING': return '#FFA500';
+                case 'ACCEPTED': return '#4CAF50';
+                case 'PREPARING': return '#9C27B0';
+                case 'OUT_FOR_DELIVERY': return '#1B5E20';
+                case 'DELIVERED': return '#2196F3';
+                default: return '#999';
+            }
+        }
+
+        document.getElementById('addFoodForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const food = {
+                name: document.getElementById('foodName').value,
+                description: document.getElementById('foodDesc').value,
+                price: parseFloat(document.getElementById('foodPrice').value),
+                imageUrl: document.getElementById('foodImage').value,
+                categoryId: parseInt(document.getElementById('foodCategory').value),
+                foodType: document.getElementById('foodType').value,
+                quantity: 100,
+                available: true
+            };
+
+            const res = await fetchApi('/food', 'POST', food);
+            if (res.ok) {
+                showToast('Dish added to your menu!');
+                document.getElementById('addFoodForm').reset();
+                loadMyFood();
+            } else {
+                alert('Error adding food');
+            }
+        });
+
+        loadData();
+    </script>
+</body>
+
+</html>

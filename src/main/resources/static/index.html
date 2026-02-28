@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taste of Tradition | Authentic Food Delivery</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="hero-section">
+        <div class="auth-container">
+            <!-- Registration/Role Selection -->
+            <div id="roleSelection" class="registration-side">
+                <h2 style="margin-bottom: 2rem; color: var(--primary); text-align: center;">Join the Tradition</h2>
+
+                <div class="grid" style="grid-template-columns: 1fr; gap: 1.5rem;">
+                    <div class="choice-box" onclick="showForm('buyer')">
+                        <i class="fas fa-shopping-basket"></i>
+                        <h3>Become a Buyer</h3>
+                        <p>Discover authentic regional flavors delivered to your home.</p>
+                    </div>
+
+                    <div class="choice-box" onclick="showForm('seller')">
+                        <i class="fas fa-utensils"></i>
+                        <h3>Become a Seller</h3>
+                        <p>Share your traditional recipes and earn from your passion.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login/Signup Form (Initially Hidden) -->
+            <div id="formSide" class="card hidden" style="flex-direction: column; justify-content: center;">
+                <div id="loginSection">
+                    <h2 style="margin-bottom: 1.5rem;">Login</h2>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> Username</label>
+                            <input type="text" id="loginUsername" placeholder="Enter username" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-lock"></i> Password</label>
+                            <input type="password" id="loginPassword" placeholder="••••••••" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%">Sign In</button>
+                        <p style="text-align: center; margin-top: 1rem; color: var(--text-light);">
+                            Don't have an account? <a href="#" onclick="showSignup()"
+                                style="color: var(--primary); font-weight: 600;">Sign Up</a>
+                        </p>
+                        <p id="loginError"
+                            style="color: #c00; margin-top: 1rem; display: none; text-align: center; font-weight: 500;">
+                        </p>
+                    </form>
+                </div>
+
+                <div id="signupSection" class="hidden">
+                    <h2 id="signupTitle" style="margin-bottom: 1.5rem;">Join as Buyer</h2>
+                    <form id="signupForm">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="signupUsername" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="signupEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="signupPassword" required>
+                        </div>
+                        <div id="sellerFields" class="hidden">
+                            <div class="form-group">
+                                <label>Kitchen Name</label>
+                                <input type="text" id="kitchenName">
+                            </div>
+                        </div>
+                        <input type="hidden" id="signupRole" value="user">
+                        <button type="submit" class="btn btn-primary" style="width: 100%">Create Account</button>
+                        <button type="button" class="btn" style="width: 100%; margin-top: 0.5rem;"
+                            onclick="showLogin()">Back to Login</button>
+                    </form>
+                </div>
+                <button class="btn btn-secondary" style="margin-top: 1rem;" onclick="backToRoles()">Back to
+                    Options</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const user = getUser();
+        if (user) {
+            if (user.roles.includes('ROLE_SELLER')) window.location.href = 'seller.html';
+            else window.location.href = 'buyer.html';
+        }
+
+        function showForm(type) {
+            // Hide role selection
+            document.getElementById('roleSelection').classList.add('hidden');
+
+            // Show form side
+            const formSide = document.getElementById('formSide');
+            formSide.classList.remove('hidden');
+            formSide.style.display = 'flex';
+
+            // Default to login, but we can also trigger signup if needed
+            showLogin();
+
+            // Store the selected role for signup if they switch
+            document.getElementById('signupRole').value = type;
+            document.getElementById('signupTitle').textContent = type === 'seller' ? 'Join as Seller' : 'Join as Buyer';
+
+            const sellerFields = document.getElementById('sellerFields');
+            if (type === 'seller') sellerFields.classList.remove('hidden');
+            else sellerFields.classList.add('hidden');
+        }
+
+        function showSignup() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('signupSection').classList.remove('hidden');
+        }
+
+        function showLogin() {
+            document.getElementById('signupSection').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+        }
+
+        function backToRoles() {
+            document.getElementById('formSide').classList.add('hidden');
+            document.getElementById('formSide').style.display = 'none';
+            document.getElementById('roleSelection').classList.remove('hidden');
+        }
+
+        // Login Logic
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorMsg = document.getElementById('loginError');
+
+            try {
+                const res = await fetch(window.location.origin + '/api/auth/signin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify({
+                        id: data.id,
+                        username: data.username,
+                        roles: data.roles
+                    }));
+
+                    if (data.roles.includes('ROLE_SELLER')) window.location.href = 'seller.html';
+                    else window.location.href = 'buyer.html';
+                } else {
+                    errorMsg.textContent = 'Invalid credentials';
+                    errorMsg.style.display = 'block';
+                }
+            } catch (err) {
+                console.error(err);
+                errorMsg.textContent = 'Connection error';
+                errorMsg.style.display = 'block';
+            }
+        });
+
+        // Signup Logic
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('signupUsername').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const roleSelect = document.getElementById('signupRole').value;
+
+            const roles = roleSelect === 'seller' ? ['seller'] : ['user'];
+
+            const payload = { username, email, password, role: roles };
+            if (roleSelect === 'seller') {
+                payload.kitchenName = document.getElementById('kitchenName').value;
+            }
+
+            const res = await fetch(window.location.origin + '/api/auth/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                alert('Registration successful! Please login.');
+                showLogin();
+            } else {
+                const data = await res.json();
+                alert(data.message || 'Registration failed');
+            }
+        });
+    </script>
+</body>
+
+</html>
